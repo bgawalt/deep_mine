@@ -12,6 +12,28 @@ The original goal was (3) but it turns out (1) and (2) were fun waypoints to
 explore and build out!  So (1) and (2) are done, but (3) is still a
 work-in-progress.
 
+## TODO
+
+*  Set up minesweeper.gawalt.com as a subdomain
+*  Set minesweeper.gawalt.com as the bot's handle
+*  Get app password, post bsky test runs
+*  Instructions at ms.gawalt.com/index.html
+*  Delete tweet_mine
+*  Game history
+    *  Table schema (what must i know about the last game bweet to get replies)
+*  Track Record:
+    *  Table schema (did, num guesses, num safe)
+    *  Table update
+    *  Sample scheme:
+        *  `random.betavariate`
+        *  Prior: two guesses at the population mean
+*  BGSky:
+    *  Retrieve all level-one replies
+    *  Check for dozens of replies
+    *  Support likes
+    *  Support quote embeds
+    *  [P2] Support mentions
+
 ## Setup
 
 I'm running this on my fairly-old Macbook Pro.  I did some wrangling with
