@@ -12,13 +12,17 @@ The original goal was (3) but it turns out (1) and (2) were fun waypoints to
 explore and build out!  So (1) and (2) are done, but (3) is still a
 work-in-progress.
 
+
 ## TODO
 
 *  Set up minesweeper.gawalt.com as a subdomain
 *  Set minesweeper.gawalt.com as the bot's handle
 *  Get app password, post bsky test runs
 *  Instructions at ms.gawalt.com/index.html
-*  Delete tweet_mine
+*  Tidiness
+    *  Fix indents (4 -> 2 spaces)
+    *  Delete tweet_mine
+    *  Snake case methods/functions
 *  Game history
     *  Table schema (what must i know about the last game bweet to get replies)
 *  Track Record:
@@ -34,24 +38,39 @@ work-in-progress.
     *  Support quote embeds
     *  [P2] Support mentions
 
+
 ## Setup
 
-I'm running this on my fairly-old Macbook Pro.  I did some wrangling with
-Homebrew to get Python 3.9 running.   As far as I can tell, there are no
-additional/non-standard libraries needed for `minesweeper.py` and
-`tweet_mine.py` to function.
+Currently running on Python 3.14.4 on my home laptop, the only external
+dependency right now is `requests`, used to power `bgsky.py` to post to BlueSky:
 
-`masto_mine.py` *does* need `Mastodon.py`:
+```
+$ pip install --upgrade requests
+```
+
+That puts me at:
+
+```
+$ pip freeze
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.21
+requests==2.34.2
+urllib3==2.8.0
+```
+
+`masto_mine.py`, no longer really supported, would also need `Mastodon.py`:
 
 ```
 $ pip3 install Mastodon.py
 ```
 
-To use the not-yet-completed `deep_mine.py`, you'll someday need Scikit Learn:
+but I haven't run that in a long, long time.
 
-```
-pip install -U scikit-learn
-```
+Similarly, `tweet_mine.py` requires the `tweepy` module, but I haven't trusted
+Twitter/X's API for years and years.  I am eventually going to delete
+`tweet_mine`; I will never put minesweeper games onto Twitter.
+
 
 ## `minesweeper.py`
 
