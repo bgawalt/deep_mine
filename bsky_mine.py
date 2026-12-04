@@ -17,22 +17,28 @@ def main():
 
   builder = bgsky_202612.PostBuilder(creds)
   builder.add_text(
-    'No one replied to that last one, but I did learn numerals work in hashtags'
+    'I will quote tweet the longest reply this receives'
   )
   post1 = builder.post()
   print(post1)
-  
-  time.sleep(45)
+
+  for i in range(60):
+    time.sleep(1)
+    print(i + 1, end=', ', flush=True)
 
   replies = bgsky_202612.get_replies(post1.uri)
-  if not replies:
-    raise RuntimeError('No replies found')
+  max_len = 0
+  best_post = None
+  for reply in replies:
+    curr_len = len(reply.post.text)
+    if curr_len > max_len:
+      max_len = curr_len
+      best_post = reply
+  
 
   builder = bgsky_202612.PostBuilder(creds)
-  builder.add_text('Someone did reply!! Please see ')
-  builder.add_hashtag('JamesBond007')
-  builder.add_text(' in theaters.')
-  builder.quoting(replies[0].post.id_)
+  builder.add_text('This reply was longest:')
+  builder.quoting(best_post.post.id_)
   print(builder.post())
 
 
