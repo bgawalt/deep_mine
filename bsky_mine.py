@@ -56,12 +56,30 @@ class Position:
     return Position(row=row, col=col)
 
 
+@dataclasses.dataclass(frozen=True)
+class Move:
+  command: Command
+  position: Position
+
+  def parse(s: str, num_rows: int, num_cols: int) -> 'Move' | None:
+    ss = s.split(maxsplit=1)
+    if len(ss) != 2:
+      return None
+    cmd = Command.parse(ss[0])
+    if cmd is None:
+      return None
+    pos = Position.parse(ss[1], num_rows=num_rows, num_cols=num_cols)
+    if pos is None:
+      return None
+    return Move(cmd, pos)
+
+
 def main():
-  print(Position.parse('a,b', 4, 4))
-  print(Position.parse('b,f', 4, 4))
-  print(Position.parse('cf', 4, 4))
-  print(Position.parse('d, f', 4, 4))
-  print(Position.parse('d, f', 5, 6))
+  print(Move.parse('dig a,b', 4, 4))
+  print(Move.parse('flag b,f', 4, 4))
+  print(Move.parse('bad cf', 4, 4))
+  print(Move.parse('dig d, f', 4, 4))
+  print(Move.parse('flagd, f', 5, 6))
 
 
 if __name__ == '__main__':
