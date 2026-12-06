@@ -189,20 +189,20 @@ def apply_move(ms_game: minesweeper.MinesweeperGame, command: Command,
                gridpoint_row: int, gridpoint_col: int) -> None:
     """Updates ms_game according to given command."""
     if command is Command.DIG:
-        ms_game.Dig(gridpoint_row, gridpoint_col)
+        ms_game.dig(gridpoint_row, gridpoint_col)
     elif command is Command.FLAG:
-        ms_game.PlantFlag(gridpoint_row, gridpoint_col)
+        ms_game.plant_flag(gridpoint_row, gridpoint_col)
     else:
         raise ValueError(f"Unsupported apply_move command: {command}")
 
 
-def parse_move_from_post(post_contents: str) -> Optional[GameMove]:
+def parse_move_from_post(post_contents: str) -> GameMove | None:
     """Tries to extract a valid move from a Masto post's contents."""
     # TODO: Try to load and parse replies to bot's previous post.
     return None
 
 
-def parse_move_from_replies(prev_game_post: str) -> Optional[GameMove]:
+def parse_move_from_replies(prev_game_post: str) -> GameMove | None:
     """Fetches replies to given Masto post and parses them for valid moves."""
     # TODO: Try to load and parse replies to bot's previous post.
     return None
@@ -225,22 +225,22 @@ def welcome_post_contents(game_state: GameState) -> str:
     """What to post when starting a game."""
     return (_WELCOME_TWEET_TEMPLATE.format(game_num=game_state.game_id) +
             _COUNTS_TEMPLATE.format(
-                num_mines=game_state.game.NumMinesTotal(),
-                num_flags=game_state.game.NumFlagged(),
+                num_mines=game_state.game.num_mines_total(),
+                num_flags=game_state.game.num_flagged(),
             ) + "\n" +
-            game_state.game.AsEmoji())
+            game_state.game.as_emoji())
 
 
 def move_result_post_contents(game_state: GameState, move: GameMove) -> str:
     """What to post when you've just made a move in the game."""
-    if game_state.game.Dead():
+    if game_state.game.has_died():
         results = "💥 KABOOM! 💥\n"
-    elif game_state.game.Won():
+    elif game_state.game.has_won():
         results = "🎉 WE WIN! 🎉\n"
     else:
         results = _COUNTS_TEMPLATE.format(
-            num_mines=game_state.game.NumMinesTotal(),
-            num_flags=game_state.game.NumFlagged())
+            num_mines=game_state.game.num_mines_total(),
+            num_flags=game_state.game.num_flagged())
     return (_MOVE_TWEET_TEMPLATE.format(
                 game_num=game_state.game_id,
                 move_num=game_state.move_id,
@@ -250,7 +250,7 @@ def move_result_post_contents(game_state: GameState, move: GameMove) -> str:
                 col=_COL_HEADERS[move.gridpoint_col].upper(),
                 results=results
             ) +
-            game_state.game.AsEmoji())
+            game_state.game.as_emoji())
 
 
 def get_post_contents(game_state: GameState, move: GameMove) -> str:
