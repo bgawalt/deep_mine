@@ -42,10 +42,13 @@ class Position:
   row: int
   col: int
 
-  def letters(self, num_rows: int) -> str:
-    return (
-      f'{string.ascii_lowercase[self.row]}, {self.col + 1}'
-    )
+  @property
+  def letters(self) -> str:
+    return f'{string.ascii_uppercase[self.row]}, {self.col + 1}'
+
+  @property
+  def tuple(self) -> tuple[int, int]:
+    return (self.row, self.col)
 
   @staticmethod
   def parse(s: str, num_rows: int, num_cols: int) -> Position | None:
@@ -86,10 +89,56 @@ class Move:
 
 
 def main():
-  print(Position.parse('a1', 8, 8))
-  print(Position.parse('b,2', 8, 8))
-  print(Position.parse('b,9', 8, 8))
-  print(Position.parse('z,2', 8, 8))
+  creds = bgsky_202612.Credentials.from_jsonfile(sys.argv[1])
+
+  game = minesweeper.MinesweeperGame(5, 5, 10)
+
+  move_num = 1
+  
+  builder = bgsky_202612.PostBuilder(creds)
+  builder.add_text('New Game!\n\n')
+  builder.add_text(game.as_emoji())
+  latest_post = builder.post()
+  print(latest_post)
+
+  while not game.has_won() and not game.has_died():
+    time.sleep(3)
+    print(game.recently_poked)
+    replies = bgsky_202612.get_replies(latest_post.uri)
+    valid_replies: list[tuple[Move, bgsky_202612.PostID]] = []
+    for reply in replies:
+      maybe_move = Move.parse(reply.post.text, 8, 8)
+      if maybe_move is None:
+        continue
+      cell_val = game.board[(maybe_move.position.row, maybe_move.position.col)]
+      if cell_val != minesweeper.CellValue.UNKNOWN:
+        continue
+      valid_replies.append((maybe_move, reply.post.id_))
+    if not valid_replies:
+      continue
+    move, post = valid_replies[0]
+    if move.command == Command.DIG:
+      game.dig(move.position.row, move.position.col)
+    elif move.command == Command.FLAG:
+      game.plant_flag(move.position.row, move.position.col)
+
+    builder = bgsky_202612.PostBuilder(creds)
+    builder.add_text(f'Move No. {move_num}:\n\n')
+    builder.add_text(f'  {move.command.name} at {move.position.letters}\n')
+    if game.has_died():
+      builder.add_text('\n  💥 KABOOM!! 💥\n 💥 GAME OVER  💥\n\n')
+    elif game.has_won():
+      tile = minesweeper.NUMERIC_EMOJI[game.board[move.position.tuple]]
+      builder.add_text(f'   revealed: {tile}\n\n')
+      builder.add_text('\n  😎 WE WON!! 😎\n\n')
+    elif move.command is Command.DIG:
+      tile = minesweeper.NUMERIC_EMOJI[game.board[move.position.tuple]]
+      builder.add_text(f'   revealed: {tile}\n\n')
+    builder.add_text(game.as_emoji())
+    builder.quoting(post)    
+    latest_post = builder.post()
+    print(latest_post)
+    move_num += 1
 
 
 if __name__ == '__main__':

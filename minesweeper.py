@@ -26,7 +26,7 @@ class CellValue(enum.Enum):
     return self.value[2]
 
 
-_NUMERIC_EMOJI = tuple(["🟫", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣"])
+NUMERIC_EMOJI = tuple(["🟫", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣"])
 
 
 def _display_cell(cell_value: CellValue | int, use_emoji: bool = False):
@@ -34,7 +34,7 @@ def _display_cell(cell_value: CellValue | int, use_emoji: bool = False):
   if isinstance(cell_value, CellValue):
     return cell_value.value[1 if use_emoji else 0]
   if use_emoji:
-    return _NUMERIC_EMOJI[cell_value]
+    return NUMERIC_EMOJI[cell_value]
   return ' ' if cell_value == 0 else str(cell_value)
 
 
@@ -47,6 +47,10 @@ class MinesweeperGame(object):
       raise ValueError("num_cols must be positive")
     if num_mines < 0:
       raise ValueError("num_mines must be non-negative")
+    if num_mines > (num_rows * num_cols):
+      raise ValueError(
+        f"num_mines ({num_mines}) can't exceed than the total number of "
+        f'grid points ({num_rows * num_cols})')
     self.num_rows = num_rows
     self.num_cols = num_cols
     self.dead = False
@@ -59,6 +63,8 @@ class MinesweeperGame(object):
           num_mines
         )
       )
+    if len(self.mine_positions) != num_mines:
+      raise ValueError(f'len {len(self.mine_positions)} param {num_mines}')
     # Precompute number of neighboring mines for each square
     # Start by every square thinking it has zero neighbors:
     self.num_neighbors = {
@@ -104,14 +110,15 @@ class MinesweeperGame(object):
     """Update this board by putting a flag at (row, col)."""
     if not self.valid_position(row, col):
       raise ValueError("Can't plant a flag outside the board")
+    self.recently_poked.append((row, col))
     self.board[(row, col)] = CellValue.FLAG
     self.flag_count += 1
-    self.recently_poked.append((row, col))
 
   def dig(self, row: int, col: int) -> None:
     """Returns True iff you dig a *new* hole and survive."""
     if self.dead:
       raise ValueError("What's dead can never dig")
+    self.recently_poked.append((row, col))
     if not self.valid_position(row, col):
       # sure.  just dig wherever.  no mines outside the board anyway.
       return True
@@ -152,7 +159,6 @@ class MinesweeperGame(object):
               if self.board[(drow, dcol)] == CellValue.UNKNOWN:
                 to_dig.append((drow, dcol))
     self.dug_count += 1
-    self.recently_poked.append((row, col))
     if self.has_won():
       for mrow, mcol in self.mine_positions:
         self.board[(mrow, mcol)] = CellValue.FLAG
@@ -251,6 +257,14 @@ class MinesweeperGame(object):
         _display_cell(self.board[(row_id, col_id)], use_emoji=True)
         for col_id in range(self.num_cols)
       ]
+      # TODO: Spiff up the YOU DIED board presentation
+      # Probably means making display_cell a genuine method on MSGame
+      # if self.has_died():
+      #   for col_id in range(self.num_cols):
+      #     if (row_id, col_id) == self.recently_poked[-1]:
+      #       row[row_id] = '💥'
+      #     elif (row_id, col_id) in self.mine_positions:
+      #       row[row_id] = '💣'
       tweet_board += (chr(unicode_point_a + row_id) + "".join(row) + "\n")
     return tweet_board
 
