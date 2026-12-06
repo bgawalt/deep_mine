@@ -42,8 +42,14 @@ class Position:
   row: int
   col: int
 
+  def letters(self, num_rows: int) -> str:
+    return (
+      f'{string.ascii_lowercase[self.row]}, ' +
+      f'{string.ascii_lowercase[num_rows + self.col]}'
+    )
+
   @staticmethod
-  def parse(s: str, num_rows: int, num_cols:int) -> 'Position' | None:
+  def parse(s: str, num_rows: int, num_cols: int) -> Position | None:
     ss = s.strip()
     if len(ss) < 2:
       return None
@@ -85,43 +91,41 @@ def main():
 
   game = minesweeper.MinesweeperGame.beginner()
 
-  all_positions = [(row, col) for row in range(8) for col in range(8)]
-  random.shuffle(all_positions)
-  move_num = 0
-
+  move_num = 1
   
   builder = bgsky_202612.PostBuilder(creds)
   builder.add_text('New Game!\n\n')
   builder.add_text(game.as_emoji())
-  builder.post()
+  latest_post = builder.post()
 
   while not game.has_won() and not game.has_died():
-    time.sleep(5)
-    row, col = all_positions[move_num]
-    if game.board[row, col] != minesweeper.CellValue.UNKNOWN:
-      move_num += 1
+    time.sleep(15)
+    replies = bgsky_202612.get_replies(latest_post.uri)
+    valid_replies: list[tuple[Move, bgsky_202612.PostID]] = []
+    for reply in replies:
+      maybe_move = Move.parse(reply.post.text, 8, 8)
+      if maybe_move is None:
+        continue
+      cell_val = game.board[(maybe_move.position.row, maybe_move.position.col)]
+      if cell_val != minesweeper.CellValue.UNKNOWN:
+        continue
+      valid_replies.append((maybe_move, reply.post.id_))
+    if not valid_replies:
       continue
-    is_dig = random.random() < 0.8
-    move_str = 'dig ' if is_dig else 'flag '
-    move_str += f'{row}, {col}'
+    move, post = valid_replies[0]
+    if move.command == Command.DIG:
+      game.dig(move.position.row, move.position.col)
+    elif move.command == Command.FLAG:
+      game.plant_flag(move.position.row, move.position.col)
 
     builder = bgsky_202612.PostBuilder(creds)
-    builder.add_text(f'Move #{move_num + 1}:\n\n')
-    builder.add_text(move_str + '\n\n')
-
-    if is_dig:
-      game.dig(row, col)
-    else:
-      game.plant_flag(row, col)
-
+    builder.add_text(f'Move No. {move_num}:\n\n')
+    builder.add_text(f'  {move.command.name} at {move.position.letters(8)}\n\n')
     if game.has_died():
-      builder.add_text('KABOOM!!!\n\n')
-    elif game.has_won():
-      builder.add_text('YOU WIN!!!\n\n')
+      builder.add_text('  💥 KABOOM!! 💥\n\n')
     builder.add_text(game.as_emoji())
-    builder.post()
-    print(game.recently_poked[-1])
-
+    builder.quoting(post)    
+    latest_post = builder.post()
     move_num += 1
 
 
