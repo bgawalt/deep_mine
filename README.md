@@ -17,14 +17,18 @@ work-in-progress.
 
 *  Set up minesweeper.gawalt.com as a subdomain
 *  Set minesweeper.gawalt.com as the bot's handle
-*  Get app password, post bsky test runs
 *  Instructions at ms.gawalt.com/index.html
+*  Game play
+    *  Display mines & flags count
+    *  Fix column headers with emoji letters
+    *  Celebrate on win!
+    *  Put explosion on clicked bomb and reveal other bombs on lose
 *  Tidiness
-    *  Fix indents (4 -> 2 spaces)
+    *  Delete masto_mine
     *  Delete tweet_mine
-    *  Snake case methods/functions
 *  Game history
     *  Table schema (what must i know about the last game bweet to get replies)
+    *  Reply to Move N with a quote tweet of Move N+1
 *  Track Record:
     *  Table schema (did, num guesses, num safe)
     *  Table update
@@ -32,10 +36,9 @@ work-in-progress.
         *  `random.betavariate`
         *  Prior: two guesses at the population mean
 *  BGSky:
-    *  Retrieve all level-one replies
     *  Check for dozens of replies
     *  Support likes
-    *  Support quote embeds
+    *  Support replies
     *  [P2] Support mentions
 
 
