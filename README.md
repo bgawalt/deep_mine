@@ -4,23 +4,21 @@ A suite that takes the game of
 [Minesweeper](https://en.wikipedia.org/wiki/Minesweeper_(video_game)) and:
 
 1.  Plays it on the command line ([`minesweeper.py`](doc/minesweeper.md))
-2.  Plays it on Twitter ([`tweet_mine.py`](doc/tweet_mine.md))
+2.  Plays it on Bluesky `bsky_mine.py` (TODO: document?)
 3.  Machine-learns an agent that can play on its own
     ([`deep_mine.py`](doc/deep_mine.md))
 
-The original goal was (3) but it turns out (1) and (2) were fun waypoints to
-explore and build out!  So (1) and (2) are done, but (3) is still a
-work-in-progress.
-
+My Bluesky account for this is
+[@bgawalt-mines.bsky.social](https://bsky.app/profile/bgawalt-mines.bsky.social),
+but I'll be giving it a new webdomain-backed handle soon.
 
 ## TODO
 
-*  Set up minesweeper.gawalt.com as a subdomain
 *  Set minesweeper.gawalt.com as the bot's handle
-*  Instructions at ms.gawalt.com/index.html
+*  Instructions at minesweeper.gawalt.com/index.html; store it here.
 *  Game play
     *  Display mines & flags count
-    *  Fix column headers with emoji letters
+    *  Change input parsing to account for new letter+number grid index scheme
     *  Celebrate on win!
     *  Put explosion on clicked bomb and reveal other bombs on lose
 *  Tidiness
@@ -35,6 +33,7 @@ work-in-progress.
     *  Sample scheme:
         *  `random.betavariate`
         *  Prior: two guesses at the population mean
+    *  Like replies that parse to a valid grid point
 *  BGSky:
     *  Check for dozens of replies
     *  Support likes
@@ -62,18 +61,6 @@ requests==2.34.2
 urllib3==2.8.0
 ```
 
-`masto_mine.py`, no longer really supported, would also need `Mastodon.py`:
-
-```
-$ pip3 install Mastodon.py
-```
-
-but I haven't run that in a long, long time.
-
-Similarly, `tweet_mine.py` requires the `tweepy` module, but I haven't trusted
-Twitter/X's API for years and years.  I am eventually going to delete
-`tweet_mine`; I will never put minesweeper games onto Twitter.
-
 
 ## `minesweeper.py`
 
@@ -91,27 +78,12 @@ character, launches the default: an easy game.)
 
 See [minesweeper.md](doc/minesweeper.md) for a full explainer.
 
+## `bsky_mine.py`
 
-## `masto_mine.py`
-
-The file `masto_mine.py` let's you play a long-running series of 8x8 games
-on a Mastodon account.  (Mine is going to run at `@minesweeper@botsin.space`.)
-
-It's not done yet!  It can track serial game state in a local SQLite file,
-but it's not trying to fedipost yet.
-
-See [masto_mine.md](doc/masto_mine.md) for a full explainer.
-
-
-## `tweet_mine.py`
-
-The file `tweet_mine.py` provides a way to play Minesweeper on a Twitter
-account.
-
-This may no longer work -- the Twitter API is in a weird place as of this
-writing, and my use of the site is on hold for the foreseeable future.
-
-See [tweet_mine.md](doc/tweet_mine.md) for a full explainer.
+This plays a game of Minesweeper on Bluesky.  With the config file I am using,
+it plays under the account
+[@bgawalt-mines.bsky.social](https://bsky.app/profile/bgawalt-mines.bsky.social),
+but I'll be giving it a new webdomain-backed handle soon.
 
 
 ## `deep_mine.py`
