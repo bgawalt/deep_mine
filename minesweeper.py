@@ -27,9 +27,6 @@ class CellValue(enum.Enum):
 
 
 _NUMERIC_EMOJI = tuple(["🟫", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣"])
-_TWEET_ROW_INDICES = tuple(chr(0x1d670 + i) + "  " for i in range(8))
-_TWEET_COL_HEADER = (
-    "  - " + " | ".join(chr(0x1d670 + i) for i in range(8, 16)) + "\n")
 
 
 def _display_cell(cell_value: CellValue | int, use_emoji: bool = False):
@@ -242,13 +239,19 @@ class MinesweeperGame(object):
 
   def as_emoji(self) -> str:
     """Returns a game board rendered as emoji."""
-    tweet_board = _TWEET_COL_HEADER
+    unicode_point_a = 0x24b6
+    unicode_point_1 = 0x2474
+    tweet_board = (
+      '__' + 
+      ''.join(chr(unicode_point_a + i) for i in range(self.num_cols)) + 
+      '\n'
+    )
     for row_id in range(self.num_rows):
       row = [
         _display_cell(self.board[(row_id, col_id)], use_emoji=True)
         for col_id in range(self.num_cols)
       ]
-      tweet_board += (_TWEET_ROW_INDICES[row_id] + "".join(row) + "\n")
+      tweet_board += (chr(unicode_point_1 + row_id) + "".join(row) + "\n")
     return tweet_board
 
 

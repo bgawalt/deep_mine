@@ -90,43 +90,11 @@ def main():
   creds = bgsky_202612.Credentials.from_jsonfile(sys.argv[1])
 
   game = minesweeper.MinesweeperGame.beginner()
-
-  move_num = 1
   
   builder = bgsky_202612.PostBuilder(creds)
-  builder.add_text('New Game!\n\n')
+  builder.add_text('Testing the game grid labels:\n\n')
   builder.add_text(game.as_emoji())
-  latest_post = builder.post()
-
-  while not game.has_won() and not game.has_died():
-    time.sleep(15)
-    replies = bgsky_202612.get_replies(latest_post.uri)
-    valid_replies: list[tuple[Move, bgsky_202612.PostID]] = []
-    for reply in replies:
-      maybe_move = Move.parse(reply.post.text, 8, 8)
-      if maybe_move is None:
-        continue
-      cell_val = game.board[(maybe_move.position.row, maybe_move.position.col)]
-      if cell_val != minesweeper.CellValue.UNKNOWN:
-        continue
-      valid_replies.append((maybe_move, reply.post.id_))
-    if not valid_replies:
-      continue
-    move, post = valid_replies[0]
-    if move.command == Command.DIG:
-      game.dig(move.position.row, move.position.col)
-    elif move.command == Command.FLAG:
-      game.plant_flag(move.position.row, move.position.col)
-
-    builder = bgsky_202612.PostBuilder(creds)
-    builder.add_text(f'Move No. {move_num}:\n\n')
-    builder.add_text(f'  {move.command.name} at {move.position.letters(8)}\n\n')
-    if game.has_died():
-      builder.add_text('  💥 KABOOM!! 💥\n\n')
-    builder.add_text(game.as_emoji())
-    builder.quoting(post)    
-    latest_post = builder.post()
-    move_num += 1
+  builder.post()
 
 
 if __name__ == '__main__':
