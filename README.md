@@ -9,25 +9,22 @@ A suite that takes the game of
     ([`deep_mine.py`](doc/deep_mine.md))
 
 My Bluesky account for this is
-[@bgawalt-mines.bsky.social](https://bsky.app/profile/bgawalt-mines.bsky.social),
-but I'll be giving it a new webdomain-backed handle soon.
+[@minesweeper.gawalt.com](https://bsky.app/profile/minesweeper.gawalt.com).
 
 ## TODO
 
-*  Set minesweeper.gawalt.com as the bot's handle
-*  Instructions at minesweeper.gawalt.com/index.html; store it here.
+*  Move instructions at minesweeper.gawalt.com/index.html to this repo.
 *  Game play
+    *  [P0] Move to stateless process, store state in sqlite
     *  Display mines & flags count
     *  Change input parsing to account for new letter+number grid index scheme
     *  Celebrate on win!
     *  Put explosion on clicked bomb and reveal other bombs on lose
-*  Tidiness
-    *  Delete masto_mine
-    *  Delete tweet_mine
-*  Game history
+    *  Disqualify multiple submission
+*  Game history [P0]
     *  Table schema (what must i know about the last game bweet to get replies)
     *  Reply to Move N with a quote tweet of Move N+1
-*  Track Record:
+*  Player track Record:
     *  Table schema (did, num guesses, num safe)
     *  Table update
     *  Sample scheme:
@@ -78,12 +75,14 @@ character, launches the default: an easy game.)
 
 See [minesweeper.md](doc/minesweeper.md) for a full explainer.
 
+
 ## `bsky_mine.py`
 
 This plays a game of Minesweeper on Bluesky.  With the config file I am using,
 it plays under the account
-[@bgawalt-mines.bsky.social](https://bsky.app/profile/bgawalt-mines.bsky.social),
-but I'll be giving it a new webdomain-backed handle soon.
+[@minesweeper.gawalt.com](https://bsky.app/profile/minesweeper.gawalt.com).
+
+TODO: write doc/bsky_mine.py?
 
 
 ## `deep_mine.py`
