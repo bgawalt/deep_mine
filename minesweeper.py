@@ -242,8 +242,8 @@ class MinesweeperGame(object):
     unicode_point_a = 0x24b6
     unicode_point_1 = 0x2474
     tweet_board = (
-      '__' + 
-      ''.join(chr(unicode_point_a + i) for i in range(self.num_cols)) + 
+      '⬛' + 
+      ''.join(' ' + chr(unicode_point_1 + i) for i in range(self.num_cols)) + 
       '\n'
     )
     for row_id in range(self.num_rows):
@@ -251,7 +251,7 @@ class MinesweeperGame(object):
         _display_cell(self.board[(row_id, col_id)], use_emoji=True)
         for col_id in range(self.num_cols)
       ]
-      tweet_board += (chr(unicode_point_1 + row_id) + "".join(row) + "\n")
+      tweet_board += (chr(unicode_point_a + row_id) + "".join(row) + "\n")
     return tweet_board
 
 
