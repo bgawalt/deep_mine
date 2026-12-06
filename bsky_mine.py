@@ -8,7 +8,13 @@ Example usage:
 
 import dataclasses
 import enum
+import random
 import string
+import sys
+import time
+
+import bgsky_202612
+import minesweeper
 
 
 @enum.unique
@@ -75,11 +81,48 @@ class Move:
 
 
 def main():
-  print(Move.parse('dig a,b', 4, 4))
-  print(Move.parse('flag b,f', 4, 4))
-  print(Move.parse('bad cf', 4, 4))
-  print(Move.parse('dig d, f', 4, 4))
-  print(Move.parse('flagd, f', 5, 6))
+  creds = bgsky_202612.Credentials.from_jsonfile(sys.argv[1])
+
+  game = minesweeper.MinesweeperGame.beginner()
+
+  all_positions = [(row, col) for row in range(8) for col in range(8)]
+  random.shuffle(all_positions)
+  move_num = 0
+
+  
+  builder = bgsky_202612.PostBuilder(creds)
+  builder.add_text('New Game!\n\n')
+  builder.add_text(game.as_emoji())
+  builder.post()
+
+  while not game.has_won() and not game.has_died():
+    time.sleep(5)
+    row, col = all_positions[move_num]
+    if game.board[row, col] != minesweeper.CellValue.UNKNOWN:
+      move_num += 1
+      continue
+    is_dig = random.random() < 0.8
+    move_str = 'dig ' if is_dig else 'flag '
+    move_str += f'{row}, {col}'
+
+    builder = bgsky_202612.PostBuilder(creds)
+    builder.add_text(f'Move #{move_num + 1}:\n\n')
+    builder.add_text(move_str + '\n\n')
+
+    if is_dig:
+      game.dig(row, col)
+    else:
+      game.plant_flag(row, col)
+
+    if game.has_died():
+      builder.add_text('KABOOM!!!\n\n')
+    elif game.has_won():
+      builder.add_text('YOU WIN!!!\n\n')
+    builder.add_text(game.as_emoji())
+    builder.post()
+    print(game.recently_poked[-1])
+
+    move_num += 1
 
 
 if __name__ == '__main__':
