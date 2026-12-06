@@ -17,7 +17,6 @@ My Bluesky account for this is
 *  Game play
     *  [P0] Move to stateless process, store state in sqlite
     *  Display mines & flags count
-    *  Change input parsing to account for new letter+number grid index scheme
     *  Celebrate on win!
     *  Put explosion on clicked bomb and reveal other bombs on lose
     *  Disqualify multiple submission

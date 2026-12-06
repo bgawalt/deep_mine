@@ -44,8 +44,7 @@ class Position:
 
   def letters(self, num_rows: int) -> str:
     return (
-      f'{string.ascii_lowercase[self.row]}, ' +
-      f'{string.ascii_lowercase[num_rows + self.col]}'
+      f'{string.ascii_lowercase[self.row]}, {self.col + 1}'
     )
 
   @staticmethod
@@ -57,12 +56,12 @@ class Position:
       return None
     ls = ss.lower()
     ch1, ch2 = ls[0], ls[-1]
-    if ch1 not in _LETTER_POSITIONS or ch2 not in _LETTER_POSITIONS:
+    if ch1 not in _LETTER_POSITIONS:
       return None
     row = _LETTER_POSITIONS[ch1]
     if row >= num_rows:
       return None
-    col = _LETTER_POSITIONS[ch2] - num_rows
+    col = int(ch2) - 1
     if col < 0 or col >= num_cols:
       return None
     return Position(row=row, col=col)
@@ -87,14 +86,10 @@ class Move:
 
 
 def main():
-  creds = bgsky_202612.Credentials.from_jsonfile(sys.argv[1])
-
-  game = minesweeper.MinesweeperGame.beginner()
-  
-  builder = bgsky_202612.PostBuilder(creds)
-  builder.add_text('Testing the game grid labels:\n\n')
-  builder.add_text(game.as_emoji())
-  builder.post()
+  print(Position.parse('a1', 8, 8))
+  print(Position.parse('b,2', 8, 8))
+  print(Position.parse('b,9', 8, 8))
+  print(Position.parse('z,2', 8, 8))
 
 
 if __name__ == '__main__':
