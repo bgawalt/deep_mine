@@ -20,7 +20,8 @@ class CellValue(enum.Enum):
   FLAG = ("F", "🚩", -2)
   OUT_OF_BOUNDS = ("x", "x", -3)
   MINE = ("#", "💣", -4)
-  LAVA = ("~", "🔥", -5)
+  BLOWN_MINE = ("*", "💥", -5)
+  LAVA = ("~", "🔥", -6)
 
   def __int__(self):
     return self.value[2]
@@ -123,7 +124,9 @@ class MinesweeperGame(object):
       # sure.  just dig wherever.  no mines outside the board anyway.
       return True
     if (row, col) in self.mine_positions:
-      self.board[(row, col)] = CellValue.MINE
+      for mtuple in self.mine_positions:
+        self.board[mtuple] = CellValue.MINE
+      self.board[(row, col)] = CellValue.BLOWN_MINE
       self.dead = True
       return False
     if self.board[(row, col)] != CellValue.UNKNOWN:
@@ -257,14 +260,6 @@ class MinesweeperGame(object):
         _display_cell(self.board[(row_id, col_id)], use_emoji=True)
         for col_id in range(self.num_cols)
       ]
-      # TODO: Spiff up the YOU DIED board presentation
-      # Probably means making display_cell a genuine method on MSGame
-      # if self.has_died():
-      #   for col_id in range(self.num_cols):
-      #     if (row_id, col_id) == self.recently_poked[-1]:
-      #       row[row_id] = '💥'
-      #     elif (row_id, col_id) in self.mine_positions:
-      #       row[row_id] = '💣'
       tweet_board += (chr(unicode_point_a + row_id) + "".join(row) + "\n")
     return tweet_board
 
