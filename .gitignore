@@ -2,6 +2,7 @@
 *.pyc
 *.config
 *.db
+*.db3
 __pycache__/*
 .swp
 *.json
