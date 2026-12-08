@@ -14,6 +14,24 @@ import random
 
 
 @enum.unique
+class Command(enum.IntEnum):
+  """The actions one can perform on the game board."""
+  DIG = 1
+  FLAG = 2
+
+  @staticmethod
+  def parse(s: str) -> 'Command' | None:
+    if not (len(s) == 3 or len(s) == 4):
+      return None
+    ls = s.lower()
+    if ls == 'dig':
+      return Command.DIG
+    if ls == 'flag':
+      return Command.FLAG
+    return None
+
+
+@enum.unique
 class CellValue(enum.Enum):
   """Non-numeric values that can be held by a game cell."""
   UNKNOWN = (".", "🟩", -1)

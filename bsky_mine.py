@@ -7,31 +7,12 @@ Example usage:
 
 
 import dataclasses
-import enum
-import random
 import string
 import sys
 import time
 
 import bgsky_202612
 import minesweeper
-
-
-@enum.unique
-class Command(enum.IntEnum):
-  DIG = 1
-  FLAG = 2
-
-  @staticmethod
-  def parse(s: str) -> 'Command' | None:
-    if not (len(s) == 3 or len(s) == 4):
-      return None
-    ls = s.lower()
-    if ls == 'dig':
-      return Command.DIG
-    if ls == 'flag':
-      return Command.FLAG
-    return None
 
 
 _LETTER_POSITIONS = {ch: i for i, ch in enumerate(string.ascii_lowercase)}
@@ -72,14 +53,14 @@ class Position:
 
 @dataclasses.dataclass(frozen=True)
 class Move:
-  command: Command
+  command: minesweeper.Command
   position: Position
 
   def parse(s: str, num_rows: int, num_cols: int) -> 'Move' | None:
     ss = s.split(maxsplit=1)
     if len(ss) != 2:
       return None
-    cmd = Command.parse(ss[0])
+    cmd = minesweeper.Command.parse(ss[0])
     if cmd is None:
       return None
     pos = Position.parse(ss[1], num_rows=num_rows, num_cols=num_cols)
@@ -90,6 +71,9 @@ class Move:
 
 def main():
   creds = bgsky_202612.Credentials.from_jsonfile(sys.argv[1])
+  print(minesweeper.Command.DIG.name)
+  print(minesweeper.Command.FLAG.name)
+  return
 
   game = minesweeper.MinesweeperGame(5, 5, 10)
 
@@ -117,9 +101,9 @@ def main():
     if not valid_replies:
       continue
     move, post = valid_replies[0]
-    if move.command == Command.DIG:
+    if move.command == minesweeper.Command.DIG:
       game.dig(move.position.row, move.position.col)
-    elif move.command == Command.FLAG:
+    elif move.command == minesweeper.Command.FLAG:
       game.plant_flag(move.position.row, move.position.col)
 
     builder = bgsky_202612.PostBuilder(creds)
@@ -131,7 +115,7 @@ def main():
       tile = minesweeper.NUMERIC_EMOJI[game.board[move.position.tuple]]
       builder.add_text(f'   revealed: {tile}\n\n')
       builder.add_text('\n  😎 WE WON!! 😎\n\n')
-    elif move.command is Command.DIG:
+    elif move.command is minesweeper.Command.DIG:
       tile = minesweeper.NUMERIC_EMOJI[game.board[move.position.tuple]]
       builder.add_text(f'   revealed: {tile}\n\n')
     builder.add_text(game.as_emoji())
