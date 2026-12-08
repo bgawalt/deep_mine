@@ -19,11 +19,8 @@ My Bluesky account for this is
     *  GenAI disclosure (not using an agent/llm outside of whatever shows up
         as a google search AI Overview summary)
 *  Game play
-    *  [P0] Move to stateless process, store state in sqlite
     *  Display mines & flags count
-    *  Put explosion on clicked bomb and reveal other bombs on lose
     *  Disqualify multiple submission
-    *  Put the revealed tile next to the move
 *  Game history [P0]
     *  Table schema (what must i know about the last game bweet to get replies)
     *  Reply to Move N with a quote tweet of Move N+1

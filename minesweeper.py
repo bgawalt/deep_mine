@@ -74,10 +74,9 @@ class MinesweeperGame(object):
     self.num_cols = num_cols
     self.dead = False
     # Choose random mine positions
-    # TODO: Use a `random.Random` generator instead.
-    random.seed(seed)
+    rng = random.Random(seed)
     self.mine_positions = set(
-      random.sample(
+      rng.sample(
           [(row, col) for row in range(num_rows) for col in range(num_cols)],
           num_mines
         )

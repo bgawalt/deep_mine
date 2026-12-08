@@ -7,11 +7,15 @@ Example usage:
 
 
 import dataclasses
+import datetime
+import random
+import sqlite3
 import string
 import sys
 import time
 
 import bgsky_202612
+import data_mine
 import minesweeper
 
 
@@ -56,7 +60,7 @@ class Move:
   command: minesweeper.Command
   position: Position
 
-  def parse(s: str, num_rows: int, num_cols: int) -> 'Move' | None:
+  def parse(s: str, num_rows: int, num_cols: int) -> Move | None:
     ss = s.split(maxsplit=1)
     if len(ss) != 2:
       return None
@@ -70,59 +74,48 @@ class Move:
 
 
 def main():
-  creds = bgsky_202612.Credentials.from_jsonfile(sys.argv[1])
-  print(minesweeper.Command.DIG.name)
-  print(minesweeper.Command.FLAG.name)
-  return
+  conn = sqlite3.Connection(sys.argv[1])
+  data_mine.initialize(conn)
 
-  game = minesweeper.MinesweeperGame(5, 5, 10)
+  game_state = data_mine.get_ongoing_game(conn)
+  if game_state is None:
+    print('none found, calling new_game')
+    seed = input('Enter seed phrase: ')
+    data_mine.new_game(
+      conn, num_rows=5, num_cols=5, num_mines=5, seed=seed)
+    conn.commit()
+    game_state = data_mine.get_ongoing_game(conn)  
 
-  move_num = 1
+  print(f'Game #{game_state.game_id}')
+  print('Num moves: ', game_state.num_moves)
+  print(game_state.game.mine_positions)
+  print(game_state.game.as_emoji())
   
-  builder = bgsky_202612.PostBuilder(creds)
-  builder.add_text('New Game!\n\n')
-  builder.add_text(game.as_emoji())
-  latest_post = builder.post()
-  print(latest_post)
-
-  while not game.has_won() and not game.has_died():
-    time.sleep(3)
-    print(game.recently_poked)
-    replies = bgsky_202612.get_replies(latest_post.uri)
-    valid_replies: list[tuple[Move, bgsky_202612.PostID]] = []
-    for reply in replies:
-      maybe_move = Move.parse(reply.post.text, 8, 8)
-      if maybe_move is None:
-        continue
-      cell_val = game.board[(maybe_move.position.row, maybe_move.position.col)]
-      if cell_val != minesweeper.CellValue.UNKNOWN:
-        continue
-      valid_replies.append((maybe_move, reply.post.id_))
-    if not valid_replies:
-      continue
-    move, post = valid_replies[0]
-    if move.command == minesweeper.Command.DIG:
-      game.dig(move.position.row, move.position.col)
-    elif move.command == minesweeper.Command.FLAG:
-      game.plant_flag(move.position.row, move.position.col)
-
-    builder = bgsky_202612.PostBuilder(creds)
-    builder.add_text(f'Move No. {move_num}:\n\n')
-    builder.add_text(f'  {move.command.name} at {move.position.letters}\n')
-    if game.has_died():
-      builder.add_text('\n  💥 KABOOM!! 💥\n 💥 GAME OVER  💥\n\n')
-    elif game.has_won():
-      tile = minesweeper.NUMERIC_EMOJI[game.board[move.position.tuple]]
-      builder.add_text(f'   revealed: {tile}\n\n')
-      builder.add_text('\n  😎 WE WON!! 😎\n\n')
-    elif move.command is minesweeper.Command.DIG:
-      tile = minesweeper.NUMERIC_EMOJI[game.board[move.position.tuple]]
-      builder.add_text(f'   revealed: {tile}\n\n')
-    builder.add_text(game.as_emoji())
-    builder.quoting(post)    
-    latest_post = builder.post()
-    print(latest_post)
-    move_num += 1
+  move_str = input('What move? ')
+  move = Move.parse(
+    move_str, game_state.game.num_rows, game_state.game.num_cols)
+  if move is None:
+    raise ValueError('Bad move: ' + move_str)
+  
+  row = move.position.row
+  col = move.position.col
+  if move.command == minesweeper.Command.DIG:
+    print('Digging ', row, col)
+    game_state.game.dig(row, col)
+  else:
+    print('Flagging ', row, col)
+    game_state.game.plant_flag(row, col)
+  data_mine.store_move(conn, game_state.game_id, game_state.num_moves, datetime.datetime.now(), move.command, row, col, 'test user', 'test uri', 'test cid')
+  print('\n\n')
+  print(game_state.game.as_emoji())
+  if game_state.game.has_died():
+    print('marking dead')
+    data_mine.mark_dead(conn, game_state.game_id)
+  elif game_state.game.has_won():
+    print('marking won')
+    data_mine.mark_won(conn, game_state.game_id)
+  conn.commit()
+  conn.close()
 
 
 if __name__ == '__main__':
