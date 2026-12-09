@@ -1,14 +1,91 @@
 """Library the SQLite database operations used to play Minesweeper on Bsky.
 
+Also contains helpful container classes for parsing game moves.
+
 TODO: consider making/requiring connection's row_factory a dictionary maker.
 """
 
 
 import dataclasses
 import datetime
+import enum
 import sqlite3
+import string
 
 import minesweeper
+
+
+_LETTER_POSITIONS = {ch: i for i, ch in enumerate(string.ascii_lowercase)}
+
+
+@enum.unique
+class Command(enum.IntEnum):
+  """The actions one can perform on the game board."""
+  DIG = 1
+  FLAG = 2
+
+  @staticmethod
+  def parse(s: str) -> Command | None:
+    if not (len(s) == 3 or len(s) == 4):
+      return None
+    ls = s.lower()
+    if ls == 'dig':
+      return Command.DIG
+    if ls == 'flag':
+      return Command.FLAG
+    return None
+
+
+
+@dataclasses.dataclass(frozen=True)
+class Position:
+  row: int
+  col: int
+
+  @property
+  def letters(self) -> str:
+    return f'{string.ascii_uppercase[self.row]}, {self.col + 1}'
+
+  @property
+  def tuple(self) -> tuple[int, int]:
+    return (self.row, self.col)
+
+  @staticmethod
+  def parse(s: str, num_rows: int, num_cols: int) -> Position | None:
+    ss = s.strip()
+    if len(ss) < 2:
+      return None
+    if len(ss) > 4:
+      return None
+    ls = ss.lower()
+    ch1, ch2 = ls[0], ls[-1]
+    if ch1 not in _LETTER_POSITIONS:
+      return None
+    row = _LETTER_POSITIONS[ch1]
+    if row >= num_rows:
+      return None
+    col = int(ch2) - 1
+    if col < 0 or col >= num_cols:
+      return None
+    return Position(row=row, col=col)
+
+
+@dataclasses.dataclass(frozen=True)
+class Move:
+  command: Command
+  position: Position
+
+  def parse(s: str, num_rows: int, num_cols: int) -> Move | None:
+    ss = s.split(maxsplit=1)
+    if len(ss) != 2:
+      return None
+    cmd = Command.parse(ss[0])
+    if cmd is None:
+      return None
+    pos = Position.parse(ss[1], num_rows=num_rows, num_cols=num_cols)
+    if pos is None:
+      return None
+    return Move(cmd, pos)
 
 
 _CREATE_GAME_TABLE = """
@@ -53,6 +130,7 @@ def initialize(conn: sqlite3.Connection):
   cur = conn.cursor()
   for creation_query in [_CREATE_GAME_TABLE, _CREATE_MOVES_TABLE]:
     cur.execute(creation_query)
+  conn.commit()
 
 
 # Select the latest game ID and details that hasn't ended yet.
@@ -101,12 +179,12 @@ def get_ongoing_game(conn: sqlite3.Connection) -> StoredGame | None:
   while tup != None:
     num_moves += 1
     cmd_str, row, col = tup
-    cmd = minesweeper.Command.parse(cmd_str)
+    cmd = Command.parse(cmd_str)
     if cmd is None:
       raise ValueError(f'Unsupported command string "{cmd_str}"')
-    if cmd is minesweeper.Command.DIG:
+    if cmd is Command.DIG:
       game.dig(row, col)
-    elif cmd is minesweeper.Command.FLAG:
+    elif cmd is Command.FLAG:
       game.plant_flag(row, col)
     tup = cur.fetchone()
   return StoredGame(game_id, game, num_moves)
@@ -156,6 +234,7 @@ def new_game(
       'seed': seed,
     }
   )
+  conn.commit()
   return id_
 
 
@@ -180,7 +259,7 @@ def store_move(
     game_id: int,
     move_id: int,
     time: datetime.datetime,
-    command: minesweeper.Command,
+    command: Command,
     row: int,
     col: int,
     user_did: int,
@@ -202,6 +281,7 @@ def store_move(
       'bot_post_cid': post_cid
     }
     )
+  conn.commit()
 
 
 _END_GAME = """
